@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ハム語マスター！</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FDF6EC;
+  --warm-white: #FFFBF5;
+  --orange: #F4853A;
+  --brown: #8B5A2B;
+  --dark: #3D2010;
+  --teal: #3ABFB0;
+  --yellow: #F9D84C;
+  --pink: #F06B8C;
+  --green: #4CAF7D;
+  --red: #E8445A;
+  --shadow: rgba(61,32,16,0.11);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'Zen Maru Gothic', sans-serif; background: var(--cream); color: var(--dark); overflow-x: hidden; }
+
+.bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 8%, rgba(244,133,58,0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 50% at 88% 88%, rgba(58,191,176,0.10) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 85% 5%, rgba(249,216,76,0.09) 0%, transparent 55%);
+}
+.deco { position: fixed; font-size: 20px; opacity: 0.055; pointer-events: none; animation: dfloat 9s ease-in-out infinite; user-select: none; }
+@keyframes dfloat { 0%,100%{transform:translateY(0) rotate(var(--r,0deg))} 50%{transform:translateY(-12px) rotate(var(--r,0deg))} }
+
+#app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-bottom: 48px; }
+
+.header { width: 100%; max-width: 500px; padding: 18px 18px 0; text-align: center; }
+.logo-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--dark); color: var(--yellow);
+  padding: 8px 22px 8px 14px; border-radius: 100px;
+  box-shadow: 0 4px 16px rgba(61,32,16,0.25); margin-bottom: 5px;
+}
+.logo-icon { font-size: 20px; }
+.logo-txt { font-family: 'Kaisei Decol', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.04em; }
+.subtitle { font-size: 11px; color: var(--brown); opacity: 0.7; letter-spacing: 0.05em; }
+
+.nav { display: flex; background: rgba(61,32,16,0.07); border-radius: 16px; padding: 3px; margin: 10px auto 0; max-width: 280px; }
+.nav-btn {
+  flex: 1; padding: 9px 6px; border-radius: 13px; border: none;
+  font-family: 'Zen Maru Gothic', sans-serif; font-size: 12px; font-weight: 700;
+  cursor: pointer; background: transparent; color: var(--brown); transition: all .18s;
+}
+.nav-btn.on { background: var(--warm-white); color: var(--dark); box-shadow: 0 2px 8px var(--shadow); }
+
+.main { width: 100%; max-width: 500px; padding: 0 16px; }
+
+.sec { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--brown); text-transform: uppercase; margin: 14px 0 6px 2px; }
+
+.pills { display: flex; gap: 7px; flex-wrap: wrap; }
+.pill {
+  padding: 7px 13px; border-radius: 100px; border: 2px solid rgba(139,90,43,.2);
+  background: var(--warm-white); font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 12px; font-weight: 700; color: var(--brown); cursor: pointer; transition: all .17s; white-space: nowrap;
+}
+.pill:hover { border-color: var(--orange); color: var(--orange); }
+.pill.on { background: var(--dark); border-color: var(--dark); color: var(--yellow); box-shadow: 0 3px 10px rgba(61,32,16,.2); }
+
+.stats { display: flex; gap: 8px; margin: 14px 0 0; }
+.stat { flex: 1; background: var(--warm-white); border-radius: 16px; padding: 10px 8px; text-align: center; border: 2px solid rgba(139,90,43,.12); box-shadow: 0 2px 8px var(--shadow); }
+.stat-v { font-family: 'Kaisei Decol', serif; font-size: 26px; font-weight: 700; line-height: 1; color: var(--orange); }
+.stat.t .stat-v { color: var(--teal); }
+.stat.p .stat-v { color: var(--pink); }
+.stat-l { font-size: 9px; color: #bbb; font-weight: 700; letter-spacing: .08em; margin-top: 3px; }
+
+.prog-wrap { margin: 12px 0 3px; background: rgba(139,90,43,.12); border-radius: 100px; height: 8px; overflow: hidden; }
+.prog-bar { height: 100%; background: linear-gradient(90deg, var(--orange), var(--yellow)); border-radius: 100px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+.prog-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--brown); margin-bottom: 14px; font-weight: 500; }
+
+.card-stage { position: relative; margin-bottom: 14px; }
+.card {
+  position: relative; background: var(--warm-white); border-radius: 28px;
+  box-shadow: 0 8px 32px var(--shadow), 0 2px 0 rgba(244,133,58,.14);
+  border: 2px solid rgba(244,133,58,.15); padding: 28px 22px 22px;
+  min-height: 186px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--orange), var(--yellow), var(--teal));
+  border-radius: 28px 28px 0 0;
+}
+.card-enter { animation: cIn .35s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes cIn { from{opacity:0;transform:scale(.88) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+.card-meta { position: absolute; top: 13px; left: 17px; right: 17px; display: flex; justify-content: space-between; align-items: center; }
+.card-num { font-size: 10px; font-weight: 700; color: var(--brown); opacity: .45; letter-spacing: .05em; }
+.card-badge { font-size: 10px; font-weight: 700; letter-spacing: .09em; padding: 3px 10px; border-radius: 100px; background: rgba(244,133,58,.11); color: var(--orange); }
+.card-badge.hamu { background: rgba(58,191,176,.11); color: var(--teal); }
+
+.card-qlabel { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #ccc; margin-bottom: 9px; }
+.card-word { font-family: 'Kaisei Decol', serif; font-size: 50px; font-weight: 700; text-align: center; line-height: 1.1; color: var(--dark); }
+.card-word.hw { color: var(--teal); font-size: 44px; }
+
+.card-ex {
+  margin-top: 11px; font-size: 11.5px; color: var(--brown); opacity: .7;
+  text-align: center; line-height: 1.6; max-width: 320px;
+  padding: 7px 10px; border-top: 1px dashed rgba(139,90,43,.2); display: none;
+}
+.card-ex.show { display: block; }
+
+.fb {
+  position: absolute; inset: 0; border-radius: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px; pointer-events: none; opacity: 0; z-index: 10;
+}
+.fb.ok { background: rgba(76,175,125,.13); opacity: 1; animation: fbOk .38s ease; }
+.fb.ng { background: rgba(232,68,90,.13); opacity: 1; animation: fbNg .38s ease; }
+@keyframes fbOk { 0%{transform:scale(.6);opacity:0} 60%{transform:scale(1.14)} 100%{transform:scale(1);opacity:1} }
+@keyframes fbNg { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 40%{transform:translateX(9px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+.ch {
+  background: var(--warm-white); border: 2px solid rgba(139,90,43,.14); border-radius: 20px;
+  padding: 14px 10px; font-family: 'Zen Maru Gothic', sans-serif; font-size: 17px; font-weight: 700;
+  color: var(--dark); cursor: pointer; transition: all .16s;
+  box-shadow: 0 2px 8px var(--shadow); text-align: center; line-height: 1.25;
+}
+.ch:hover:not(:disabled) { border-color: var(--orange); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(244,133,58,.2); }
+.ch:active:not(:disabled) { transform: translateY(0); }
+.ch.correct { background: var(--green); border-color: var(--green); color: #fff; transform: scale(1.03); box-shadow: 0 6px 20px rgba(76,175,125,.35); }
+.ch.wrong { background: var(--red); border-color: var(--red); color: #fff; animation: fbNg .32s ease; }
+.ch.reveal { border-color: var(--green); background: rgba(76,175,125,.08); }
+.ch:disabled { cursor: default; }
+
+.ctrl { display: flex; gap: 9px; margin-bottom: 10px; }
+.btn {
+  flex: 1; padding: 14px 10px; border-radius: 18px; border: none;
+  font-family: 'Zen Maru Gothic', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .16s; letter-spacing: .03em;
+}
+.btn-dark { background: var(--dark); color: var(--yellow); box-shadow: 0 4px 16px rgba(61,32,16,.25); }
+.btn-dark:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(61,32,16,.3); }
+.btn-ghost { background: var(--warm-white); color: var(--brown); border: 2px solid rgba(139,90,43,.18); }
+.btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+.toast {
+  position: fixed; top: 44%; left: 50%; transform: translate(-50%,-50%);
+  background: var(--dark); color: var(--yellow);
+  font-family: 'Kaisei Decol', serif; font-size: 22px; font-weight: 700;
+  padding: 13px 30px; border-radius: 100px; pointer-events: none; z-index: 200;
+  opacity: 0; box-shadow: 0 8px 32px rgba(61,32,16,.3); letter-spacing: .05em; white-space: nowrap;
+}
+.toast.pop { animation: tPop 1.4s ease forwards; }
+@keyframes tPop {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  35%{transform:translate(-50%,-50%) scale(1)}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-70%)}
+}
+
+#result-screen { display: none; width: 100%; max-width: 500px; padding: 0 16px; }
+.res-card {
+  background: var(--warm-white); border-radius: 28px; padding: 30px 22px;
+  box-shadow: 0 8px 32px var(--shadow); border: 2px solid rgba(244,133,58,.15); text-align: center;
+}
+.res-emoji { font-size: 68px; margin-bottom: 7px; line-height: 1; }
+.res-title { font-family: 'Kaisei Decol', serif; font-size: 28px; font-weight: 700; color: var(--orange); margin-bottom: 5px; }
+.res-sub { font-size: 13px; color: var(--brown); margin-bottom: 18px; }
+.res-big { font-family: 'Kaisei Decol', serif; font-size: 60px; font-weight: 700; color: var(--dark); line-height: 1; }
+.res-unit { font-size: 15px; color: var(--brown); margin-bottom: 5px; }
+.res-acc { display: inline-block; background: rgba(244,133,58,.1); color: var(--orange); font-size: 13px; font-weight: 700; padding: 5px 14px; border-radius: 100px; margin-bottom: 20px; }
+.miss-box {
+  text-align: left; background: rgba(232,68,90,.05); border-radius: 16px;
+  padding: 12px 14px; margin-bottom: 16px; max-height: 220px; overflow-y: auto;
+  border: 1px solid rgba(232,68,90,.12);
+}
+.miss-hd { font-size: 12px; font-weight: 700; color: var(--red); margin-bottom: 9px; letter-spacing: .07em; }
+.miss-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(139,90,43,.1); font-size: 13px; }
+.miss-row:last-child { border-bottom: none; }
+.miss-h { font-weight: 700; color: var(--teal); min-width: 80px; }
+.miss-arr { color: #ccc; }
+.miss-s { color: var(--brown); }
+.res-btns { display: flex; gap: 9px; }
+
+#dict-screen { display: none; width: 100%; max-width: 500px; padding: 0 16px; }
+.dict-search {
+  width: 100%; padding: 12px 16px; border-radius: 16px;
+  border: 2px solid rgba(139,90,43,.15); background: var(--warm-white);
+  font-family: 'Zen Maru Gothic', sans-serif; font-size: 15px; color: var(--dark);
+  margin-bottom: 11px; outline: none; box-shadow: 0 2px 8px var(--shadow); transition: border-color .15s;
+}
+.dict-search:focus { border-color: var(--orange); }
+.dict-list { display: flex; flex-direction: column; gap: 6px; max-height: 56vh; overflow-y: auto; }
+.dict-row {
+  background: var(--warm-white); border-radius: 16px; padding: 11px 15px;
+  border: 2px solid rgba(139,90,43,.1); box-shadow: 0 2px 6px var(--shadow);
+  cursor: pointer; transition: all .15s;
+}
+.dict-row:hover { border-color: var(--teal); transform: translateX(3px); }
+.dict-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dict-num { font-size: 10px; color: #ccc; font-weight: 700; min-width: 28px; }
+.dict-hamu { font-size: 17px; font-weight: 700; color: var(--teal); flex: 1; }
+.dict-std { font-size: 13px; font-weight: 700; color: var(--brown); }
+.dict-ex { font-size: 11px; color: #bbb; margin-top: 5px; line-height: 1.5; display: none; border-top: 1px dashed rgba(139,90,43,.1); padding-top: 5px; }
+.dict-ex.open { display: block; }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="deco" style="top:4%;left:5%;--r:-14deg;animation-delay:0s">🐾</div>
+<div class="deco" style="top:13%;right:8%;--r:18deg;animation-delay:1.3s">🌰</div>
+<div class="deco" style="top:40%;left:2%;--r:4deg;animation-delay:2.6s">🐹</div>
+<div class="deco" style="bottom:28%;right:4%;--r:-9deg;animation-delay:.9s">🐾</div>
+<div class="deco" style="bottom:9%;left:7%;--r:11deg;animation-delay:1.9s">🌰</div>
+<div class="deco" style="top:68%;right:6%;--r:-4deg;animation-delay:3.2s">🐹</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="app">
+  <div class="header">
+    <div class="logo-pill">
+      <span class="logo-icon">🐹</span>
+      <span class="logo-txt">ハム単語ターゲット 1997</span>
+    </div>
+    <div class="subtitle">でる順 全86語 完全収録</div>
+    <div class="nav">
+      <button class="nav-btn on" onclick="goScreen('study')">📚 クイズ</button>
+      <button class="nav-btn" onclick="goScreen('dict')">📖 辞典</button>
+    </div>
+  </div>
+
+  <!-- STUDY -->
+  <div class="main" id="study-screen">
+    <div class="sec">出題モード</div>
+    <div class="pills">
+      <button class="pill on" onclick="setDir('hamu2std')" id="d-hamu2std">ハム語→和訳</button>
+      <button class="pill" onclick="setDir('std2hamu')" id="d-std2hamu">和訳→ハム語</button>
+      <button class="pill" onclick="setDir('random')" id="d-random">ランダム</button>
+    </div>
+
+    <div class="sec">範囲 <span style="font-weight:400;opacity:.6;text-transform:none;letter-spacing:0">（でる順）</span></div>
+    <div class="pills">
+      <button class="pill on" onclick="setRange('all')" id="r-all">全86語</button>
+      <button class="pill" onclick="setRange('1-22')" id="r-1-22">第1〜22位</button>
+      <button class="pill" onclick="setRange('23-44')" id="r-23-44">第23〜44位</button>
+      <button class="pill" onclick="setRange('45-66')" id="r-45-66">第45〜66位</button>
+      <button class="pill" onclick="setRange('67-86')" id="r-67-86">第67〜86位</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-v" id="s-streak">0</div><div class="stat-l">🔥 STREAK</div></div>
+      <div class="stat t"><div class="stat-v" id="s-correct">0</div><div class="stat-l">✅ CORRECT</div></div>
+      <div class="stat p"><div class="stat-v" id="s-acc">—</div><div class="stat-l">📊 ACC%</div></div>
+    </div>
+
+    <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="prog-info">
+      <span id="prog-txt">0 / 0</span>
+      <span id="prog-rem">残り 0語</span>
+    </div>
+
+    <div class="card-stage">
+      <div class="card" id="card">
+        <div class="card-meta">
+          <span class="card-num" id="card-num">第1位</span>
+          <span class="card-badge" id="card-badge">ハム語</span>
+        </div>
+        <div class="card-qlabel" id="card-qlabel">なんという意味？</div>
+        <div class="card-word" id="card-word">はむはー</div>
+        <div class="card-ex" id="card-ex"></div>
+      </div>
+      <div class="fb" id="fb"></div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="ctrl">
+      <button class="btn btn-ghost" onclick="skip()">スキップ ⏭</button>
+      <button class="btn btn-dark" onclick="finish()">結果を見る 📊</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen">
+    <div class="res-card">
+      <div class="res-emoji" id="r-emoji">🐹</div>
+      <div class="res-title" id="r-title">よくできた！</div>
+      <div class="res-sub" id="r-sub">セッション終了</div>
+      <div class="res-big" id="r-big">0</div>
+      <div class="res-unit">問正解</div>
+      <div class="res-acc" id="r-acc">正答率 0%</div>
+      <div class="miss-box" id="miss-box" style="display:none">
+        <div class="miss-hd">⚠ まちがえた語（<span id="miss-cnt">0</span>語）</div>
+        <div id="miss-items"></div>
+      </div>
+      <div class="res-btns">
+        <button class="btn btn-ghost" onclick="reviewMisses()" id="r-review" style="display:none">🔄 復習</button>
+        <button class="btn btn-dark" onclick="restart()">もう一度 🐹</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DICT -->
+  <div id="dict-screen">
+    <input class="dict-search" id="dict-q" placeholder="🔍 ハム語・和訳で検索…" oninput="filterDict()">
+    <div class="dict-list" id="dict-list"></div>
+  </div>
+</div>
+
+<script>
+const W = [
+  {n:1, hamu:"はむはー",       std:"あいさつ",          ex:"ハムスターにはなしかけるときは、「はむはー」であいさつ！"},
+  {n:2, hamu:"あたっちゅ",     std:"体当たり",           ex:"木にたいあたりすると、上からなにかおちてくるかもしれないよ。"},
+  {n:3, hamu:"もぐちゅ",       std:"もぐる",             ex:"「やわらかいつち」の上でつかってね。なにかでてくるかも！"},
+  {n:4, hamu:"くんかくんか",   std:"かぐ",               ex:"おちてるものをひろうとき、においをかぐときにつかってね。"},
+  {n:5, hamu:"イエーっちゅ",   std:"はい",               ex:"元気よくへんじをしてね。"},
+  {n:6, hamu:"やーノン",       std:"いいえ",             ex:"へんじをするときは、よくかんがえようね。"},
+  {n:7, hamu:"のぼちゅ",       std:"のぼる",             ex:"下から見えないところにいいものがあるかも..."},
+  {n:8, hamu:"ガリっちょ",     std:"ひっかく",           ex:"つめのお手入れをかかさずに！"},
+  {n:9, hamu:"キョロリン",     std:"みる",               ex:"ものを探すときにつかうことばだよ"},
+  {n:10,hamu:"かしかし",       std:"かじる",             ex:"ハム太郎ファンにはおなじみのことば"},
+  {n:11,hamu:"ちーぷる",       std:"トイレ",             ex:"場所を選ばないと恥ずかしいよ"},
+  {n:12,hamu:"どっかり",       std:"おおきい",           ex:"「どんなタイプが好きかって？『どっかり』なかんじかな...」"},
+  {n:13,hamu:"ぼっち",         std:"さびしい",           ex:"「『ぼっち』な家によくきたね」"},
+  {n:14,hamu:"がちゃちゃ",     std:"うるさい",           ex:"「やっとねついたのに！『がちゃちゃ』しないでー！」"},
+  {n:15,hamu:"ぷりちゅ～",     std:"かわいい",           ex:"「『ぷりちゅ～』なわたしにピッタリよ」"},
+  {n:16,hamu:"デリちゅ",       std:"おいしい",           ex:"「このもりのどんぐりってすごく『デリちゅ』なんだ」"},
+  {n:17,hamu:"ちゃいっ",       std:"ごめんなさい",       ex:"「だいじょうぶでちゅか...『ちゃいっ』でちゅ」"},
+  {n:18,hamu:"すかぴー",       std:"ねる",               ex:"「きもちよく『すかぴー』してるのにジャマしないで！」"},
+  {n:19,hamu:"うれぴっプル",   std:"うれしい",           ex:"「『うれぴっプル』！！」"},
+  {n:20,hamu:"ちぴっと",       std:"ちいさい",           ex:"「あいてはどんなこかって？『ちぴっと』なこだよ...」"},
+  {n:21,hamu:"まいちー",       std:"げんきづけのことば", ex:"「ケガはない？こういうこともあるさ『まいちー』！」"},
+  {n:22,hamu:"がんばリン",     std:"がんばれっ",         ex:"「わたしのことはきにしないで『がんばリン』！」"},
+  {n:23,hamu:"サンちゅ",       std:"ありがとう",         ex:"「それでちゅわ！『サンちゅ』でちゅわ」"},
+  {n:24,hamu:"みちゅてる",     std:"ふしぎ",             ex:"「ハム太郎くんって『みちゅてる』だな」"},
+  {n:25,hamu:"バレりっち",     std:"バレる",             ex:"「やぁ『バレりっち』？」"},
+  {n:26,hamu:"ポケらん",       std:"わすれる",           ex:"「いくつまでかぞえたか『ポケらん』てしまったでちゅ～」"},
+  {n:27,hamu:"ひそそ",         std:"ないしょ",           ex:"「みんなには『ひそそ』だよ...」"},
+  {n:28,hamu:"うちゃー",       std:"はんせい",           ex:"「やっぱりすなはダメだったか...『うちゃー』」"},
+  {n:29,hamu:"ポイっちょ",     std:"やめる",             ex:"「もう『ポイっちょ』」"},
+  {n:30,hamu:"つっつん",       std:"つっつく",           ex:"「これを『つっつん』してください」"},
+  {n:31,hamu:"めちゅ～っ",     std:"おこった",           ex:"「そんなことをしては『めちゅーっ』なのだ！」"},
+  {n:32,hamu:"こまっち",       std:"こまる",             ex:"「そんなぁあれがないと『こまっち』ですぅ」"},
+  {n:33,hamu:"ともち",         std:"ともだち",           ex:"「ペットていうか『ともち』ってカンジでちゅね」"},
+  {n:34,hamu:"ちょびりんき",   std:"イケてる～",         ex:"「ハム太郎くん『ちょびりんき』～」"},
+  {n:35,hamu:"ぱる",           std:"ひっぱる",           ex:"「そんなに『ぱる』しないで～」"},
+  {n:36,hamu:"でろろん",       std:"つかれる",           ex:"「キミがやっても『でろろん』だよ」"},
+  {n:37,hamu:"わささ",         std:"たくさん",           ex:"「ヘンテコなものが、『わささ』あるばしょだ」"},
+  {n:38,hamu:"まっちゅる",     std:"ちからもち",         ex:"「じぶんが有名な『まっちゅる』なはむである」"},
+  {n:39,hamu:"ぢぢぢぃ～",     std:"きらい",             ex:"「あなたなんか『ぢぢぢぃ～』！」"},
+  {n:40,hamu:"ぶれぶー",       std:"ゆうき",             ex:"「でも、じぶんにはその『ぶれぶー』がない」"},
+  {n:41,hamu:"こそそ",         std:"かくれる",           ex:"「『こそそ』してたのに見つかった」"},
+  {n:42,hamu:"おぞぞ～",       std:"おそろしい",         ex:"「『おぞぞ～』なばしょだ」"},
+  {n:43,hamu:"うにに～",       std:"イケてな～い",       ex:"「キミって『うにに～』」"},
+  {n:44,hamu:"てれらん",       std:"はずかしい",         ex:"「『てれらん』だから読まないで」"},
+  {n:45,hamu:"ぱぱらーん",     std:"みせる",             ex:"「『ぱぱらーん』したらよろこんでくれたのよ」"},
+  {n:46,hamu:"じめるるん",     std:"しめった",           ex:"「くうきが『じめるるん』になってきた」"},
+  {n:47,hamu:"ウ～ラ～ラ～",   std:"しあわせ",           ex:"「『ウ～ラ～ラ～』」"},
+  {n:48,hamu:"ばいきゅー",     std:"さようなら",         ex:"「『ばいきゅー』」"},
+  {n:49,hamu:"うぇいきゅー",   std:"まつ",               ex:"「『うぇいきゅー』させちゃってごめんね」"},
+  {n:50,hamu:"ねがちゅる",     std:"おねがい",           ex:"「ねぇ『ねがちゅる』ー」"},
+  {n:51,hamu:"ぴくぴ",         std:"きこえる",           ex:"「ステキな音楽が『ぴくぴ』ってこないわ...」"},
+  {n:52,hamu:"ちゅ～ラブー",   std:"あいしてる",         ex:"「『ちゅ～ラブー』」"},
+  {n:53,hamu:"ふに～",         std:"やさしい",           ex:"「タロウちゃんはとーっても『ふに～』なワンちゃんなんでちゅ」"},
+  {n:54,hamu:"のんたる",       std:"のんびり",           ex:"「このお茶を『のんたる』とたんのうしなさい」"},
+  {n:55,hamu:"わたた",         std:"あわてる",           ex:"「穴があいているのに気づいて『わたた』したんだろぅ」"},
+  {n:56,hamu:"もっちょ",       std:"アンコール",         ex:"「『もっちょ』のときの歌詞でピンとくるのがないんだ」"},
+  {n:57,hamu:"がくちゅ",       std:"べんきょうする",     ex:"「ボクは『がくちゅ』していただけなんでちゅ」"},
+  {n:58,hamu:"ぷっぷく",       std:"もちはこぶ",         ex:"「『ぷっぷく』するものをてにいれなくちゃ」"},
+  {n:59,hamu:"あちゅちゅ",     std:"あつい",             ex:"「とびきり『あちゅちゅ』なのをいれときまちた～」"},
+  {n:60,hamu:"クレレッ",       std:"ちょーだい",         ex:"「そのフレーズ『クレレッ』！だよ」"},
+  {n:61,hamu:"むちゅちゅ",     std:"あそぶ",             ex:"「『むちゅちゅ』しとるんちゃいまっせ！？」"},
+  {n:62,hamu:"ワンダちゅ",     std:"ステキ",             ex:"「これをさがしてたのよーあなたって『ワンダちゅ』」"},
+  {n:63,hamu:"もひもひ",       std:"たべる",             ex:"「これでいっぱい『もひもひ』できるよ」"},
+  {n:64,hamu:"うりり～",       std:"うる",               ex:"「いろんなものが『うりり～』されている」"},
+  {n:65,hamu:"ペコすきー",     std:"おなかすいた",       ex:"「まだまだ『ペコすきー』だよ」"},
+  {n:66,hamu:"バルッち",       std:"ライバル",           ex:"「かれは『バルッち』だ！」"},
+  {n:67,hamu:"しーちゅる",     std:"すけてる",           ex:"「ガラスは『しーちゅる』だからおもしろい」"},
+  {n:68,hamu:"プレーぜる",     std:"あげる",             ex:"「おれいにこれを『プレーぜる』」"},
+  {n:69,hamu:"ひえビッチ",     std:"さむい",             ex:"「れいとうこのなかって『ひえビッチ』」"},
+  {n:70,hamu:"ちゅきリーナ",   std:"すき",               ex:"「たしかに『ちゅきリーナ』って気持ちはいっしょ」"},
+  {n:71,hamu:"マジフル",       std:"ホント",             ex:"「『マジフル』こまりましたよー」"},
+  {n:72,hamu:"おもろぷぅ",     std:"おもしろい",         ex:"「あのふたりは『おもろぷぅ』ですよねぇ」"},
+  {n:73,hamu:"がちゅん",       std:"ショック",           ex:"「えーっ『がちゅん』！」"},
+  {n:74,hamu:"フラランちゅ",   std:"ふらふらする",       ex:"「いつも『フラランちゅ』だから、どこにいるかわからない」"},
+  {n:75,hamu:"るんピカ",       std:"おしゃれ",           ex:"「リゾートでゴルフ、ぼくって『るんピカ』だよねぇ」"},
+  {n:76,hamu:"くりっくり",     std:"そっくり",           ex:"「『くりっくり』な女の子をみたよ」"},
+  {n:77,hamu:"しょーなっち",   std:"しかたがない",       ex:"「『しょーなっち』、帰るとするか」"},
+  {n:78,hamu:"パーへくち",     std:"かんべき",           ex:"「あと『これ』があれば『パーへくち』なんだけどなぁ」"},
+  {n:79,hamu:"あわせっち",     std:"きょうりょく",       ex:"「気分いいから『あわせっち』してあげてもいいよ」"},
+  {n:80,hamu:"げんまる",       std:"やくそく",           ex:"「いくら『げんまる』してもああなのよ...」"},
+  {n:81,hamu:"クイッちゅ",     std:"いそぐ",             ex:"「じゃオレ『クイッちゅ』してるから！」"},
+  {n:82,hamu:"ゲチュー",       std:"てにいれる",         ex:"「じぶんのものはじぶんで『ゲチュー』するよ」"},
+  {n:83,hamu:"アウチッチ",     std:"いたい",             ex:"「あたまが『アウチッチ』です～！！」"},
+  {n:84,hamu:"あとチョッチ",   std:"おしいっ",           ex:"「工作ができないのが『あとチョッチ』なんだ」"},
+  {n:85,hamu:"べそきゅー",     std:"かなしい",           ex:"「だからねてるんじゃありませんてば～！『べそきゅー』...」"},
+  {n:86,hamu:"グレイちゅ",     std:"すごーい",           ex:"「『グレイちゅ』だなぁ！！」"},
+];
+
+let dir='hamu2std', rangeKey='all';
+let deck=[], idx=0, correct=0, answered=0, streak=0, misses=[];
+let curDir='hamu2std';
+
+function getPool(){
+  if(rangeKey==='all') return [...W];
+  if(rangeKey==='1-22') return W.filter(x=>x.n<=22);
+  if(rangeKey==='23-44') return W.filter(x=>x.n>=23&&x.n<=44);
+  if(rangeKey==='45-66') return W.filter(x=>x.n>=45&&x.n<=66);
+  if(rangeKey==='67-86') return W.filter(x=>x.n>=67);
+  return [...W];
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function goScreen(name){
+  ['study','result','dict'].forEach(s=>{
+    const el=document.getElementById(s+'-screen');
+    if(el) el.style.display=(s===name)?'block':'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('on',['study','dict'][i]===name));
+  if(name==='dict') renderDict(W);
+}
+
+function setDir(d){
+  dir=d;
+  ['hamu2std','std2hamu','random'].forEach(k=>document.getElementById('d-'+k)?.classList.toggle('on',k===d));
+  restart();
+}
+function setRange(r){
+  rangeKey=r;
+  ['all','1-22','23-44','45-66','67-86'].forEach(k=>document.getElementById('r-'+k)?.classList.toggle('on',k===r));
+  restart();
+}
+function restart(){
+  deck=shuffle(getPool());
+  idx=correct=answered=streak=0; misses=[];
+  goScreen('study'); updateStats(); renderCard();
+}
+
+function renderCard(){
+  if(idx>=deck.length){finish();return;}
+  const item=deck[idx];
+  curDir=dir==='random'?(Math.random()<.5?'hamu2std':'std2hamu'):dir;
+  const h2s=curDir==='hamu2std';
+  const q=h2s?item.hamu:item.std;
+  const a=h2s?item.std:item.hamu;
+
+  document.getElementById('card-num').textContent=`第${item.n}位`;
+  const badge=document.getElementById('card-badge');
+  badge.textContent=h2s?'ハム語':'和訳';
+  badge.className='card-badge'+(h2s?' hamu':'');
+  document.getElementById('card-qlabel').textContent=h2s?'なんという意味？':'ハム語にすると？';
+  const cw=document.getElementById('card-word');
+  cw.textContent=q; cw.className='card-word'+(h2s?' hw':'');
+  document.getElementById('card-ex').textContent=item.ex;
+  document.getElementById('card-ex').className='card-ex';
+  document.getElementById('fb').className='fb';
+  document.getElementById('fb').textContent='';
+
+  const wrongs=shuffle(W.filter(x=>x!==item)).slice(0,3).map(x=>h2s?x.std:x.hamu);
+  const opts=shuffle([a,...wrongs]);
+  const grid=document.getElementById('choices');
+  grid.innerHTML='';
+  opts.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='ch'; btn.textContent=c;
+    btn.onclick=()=>pick(btn,c,a,item);
+    grid.appendChild(btn);
+  });
+
+  const card=document.getElementById('card');
+  card.classList.remove('card-enter'); void card.offsetWidth; card.classList.add('card-enter');
+  updateProg();
+}
+
+function pick(btn,chosen,answer,item){
+  document.querySelectorAll('.ch').forEach(b=>b.disabled=true);
+  answered++;
+  const fb=document.getElementById('fb');
+  if(chosen===answer){
+    btn.classList.add('correct');
+    fb.textContent='⭕'; fb.className='fb ok';
+    correct++; streak++;
+    if(streak>=3&&streak%3===0) showCombo(streak);
+    document.getElementById('card-ex').classList.add('show');
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent='❌'; fb.className='fb ng';
+    streak=0; misses.push(item);
+    document.querySelectorAll('.ch').forEach(b=>{if(b.textContent===answer)b.classList.add('reveal');});
+    document.getElementById('card-ex').classList.add('show');
+  }
+  updateStats();
+  setTimeout(()=>{idx++;renderCard();},900);
+}
+
+function skip(){streak=0;updateStats();idx++;renderCard();}
+
+function finish(){
+  const total=answered, pct=total?Math.round(correct/total*100):0;
+  let emoji,title,sub;
+  if(pct===100){emoji='🏆';title='パーフェクト！';sub='全問正解でちゅ！！';}
+  else if(pct>=80){emoji='🌸';title='すばらしい！';sub='ほぼマスターでちゅ！';}
+  else if(pct>=60){emoji='🐹';title='よくできた！';sub='もう少しでマスター！';}
+  else if(pct>=40){emoji='💪';title='がんばった！';sub='ふくしゅうしよう！';}
+  else{emoji='📖';title='もう一度！';sub='いっしょにがくちゅしよう！';}
+  document.getElementById('r-emoji').textContent=emoji;
+  document.getElementById('r-title').textContent=title;
+  document.getElementById('r-sub').textContent=sub;
+  document.getElementById('r-big').textContent=correct;
+  document.getElementById('r-acc').textContent=`正答率 ${pct}%（${correct}/${total}）`;
+  const mb=document.getElementById('miss-box'), rb=document.getElementById('r-review');
+  if(misses.length){
+    mb.style.display='block'; rb.style.display='';
+    document.getElementById('miss-cnt').textContent=misses.length;
+    document.getElementById('miss-items').innerHTML=misses.map(m=>
+      `<div class="miss-row"><span class="miss-h">${m.hamu}</span><span class="miss-arr">→</span><span class="miss-s">${m.std}</span></div>`
+    ).join('');
+  } else { mb.style.display='none'; rb.style.display='none'; }
+  goScreen('result');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+}
+
+function reviewMisses(){
+  if(!misses.length)return;
+  deck=shuffle([...misses]);
+  idx=correct=answered=streak=0; misses=[];
+  goScreen('study'); updateStats(); renderCard();
+}
+
+function updateStats(){
+  document.getElementById('s-streak').textContent=streak;
+  document.getElementById('s-correct').textContent=correct;
+  document.getElementById('s-acc').textContent=answered?Math.round(correct/answered*100)+'%':'—';
+}
+function updateProg(){
+  const total=deck.length, pct=total?idx/total*100:0;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=`${idx} / ${total}`;
+  document.getElementById('prog-rem').textContent=`残り ${total-idx}語`;
+}
+function showCombo(n){
+  const t=document.getElementById('toast');
+  const m={3:'🔥 3連続！',6:'🔥🔥 6連続！！',9:'🔥🔥🔥 9連続！！！',12:'⚡ 12連続！！！！'};
+  t.textContent=m[n]||`🔥 ${n}連続！！`;
+  t.className='toast'; void t.offsetWidth; t.className='toast pop';
+}
+
+function renderDict(data){
+  document.getElementById('dict-list').innerHTML=data.map(w=>
+    `<div class="dict-row" onclick="this.querySelector('.dict-ex').classList.toggle('open')">
+      <div class="dict-top">
+        <span class="dict-num">${w.n}</span>
+        <span class="dict-hamu">${w.hamu}</span>
+        <span class="dict-std">${w.std}</span>
+      </div>
+      <div class="dict-ex">${w.ex}</div>
+    </div>`
+  ).join('');
+}
+function filterDict(){
+  const q=document.getElementById('dict-q').value.trim().toLowerCase();
+  renderDict(q?W.filter(w=>w.hamu.toLowerCase().includes(q)||w.std.toLowerCase().includes(q)||w.ex.includes(q)):W);
+}
+
+restart();
+</script>
+</body>
+</html>
